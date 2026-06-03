@@ -1,0 +1,218 @@
+<!--
+=========================================================
+index.html — Simple Hotel Booking System (Part 2)
+Single page application with 4 sections:
+1. Home (Room Cards)
+2. Booking Form (Reservation details)
+3. Login & Register Forms
+4. My Bookings (User's booking history)
+=========================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Book luxury rooms at the best rates. Explore suites, deluxe, and standard rooms with instant confirmation.">
+    <title>Grand Horizon Resort | Luxury Hotel Booking</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navigation Header -->
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon"><i class="fa-solid fa-hotel"></i></span>
+            <span class="logo-text">Grand Horizon</span>
+        </div>
+        <nav class="navbar" id="navbar">
+            <button class="nav-btn active" data-target="home-section" id="nav-home"><i class="fa-solid fa-house"></i> Home</button>
+            <button class="nav-btn" data-target="booking-section" id="nav-booking"><i class="fa-solid fa-calendar-check"></i> Book A Room</button>
+            <button class="nav-btn" data-target="bookings-list-section" id="nav-my-bookings"><i class="fa-solid fa-receipt"></i> My Bookings</button>
+            <button class="nav-btn" data-target="auth-section" id="nav-auth"><i class="fa-solid fa-user-lock"></i> Login / Register</button>
+        </nav>
+        <div class="user-status" id="user-status">
+            <!-- Dynamically populated user info -->
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="container">
+        
+        <!-- Notification Toast -->
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- 1. Home / Rooms Section -->
+        <section id="home-section" class="page-section active">
+            <div class="hero-banner">
+                <div class="hero-content">
+                    <h1>Experience True Luxury</h1>
+                    <p>Escape to a paradise of serenity, elegance, and comfort. Book your stay with us today.</p>
+                    <button class="cta-btn" onclick="switchSection('booking-section')">Book Now</button>
+                </div>
+            </div>
+            
+            <div class="section-header">
+                <h2>Our Exquisite Rooms</h2>
+                <p>Discover our range of handpicked accommodations crafted for your comfort</p>
+            </div>
+            
+            <div id="rooms-grid" class="rooms-grid">
+                <!-- Dynamically populated room cards -->
+                <div class="loading-spinner"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading rooms...</div>
+            </div>
+        </section>
+
+        <!-- 2. Booking Form Section -->
+        <section id="booking-section" class="page-section">
+            <div class="form-container">
+                <div class="form-header">
+                    <h2><i class="fa-solid fa-calendar-days"></i> Reserve Your Stay</h2>
+                    <p>Complete the form below to secure your reservation. All fields are required.</p>
+                </div>
+                
+                <!-- Prompt if user is not logged in -->
+                <div id="booking-auth-prompt" class="warning-alert">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>Please <a href="#" onclick="switchSection('auth-section')">Login or Register</a> first to make a booking.</span>
+                </div>
+
+                <form id="booking-form" class="hotel-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="booking-name"><i class="fa-solid fa-user"></i> Full Name</label>
+                            <input type="text" id="booking-name" placeholder="John Doe" required readonly>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="booking-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                            <input type="email" id="booking-email" placeholder="john@example.com" required readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="booking-phone"><i class="fa-solid fa-phone"></i> Phone Number</label>
+                            <input type="tel" id="booking-phone" placeholder="9876543210" required readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="booking-room"><i class="fa-solid fa-bed"></i> Room Type / Choice</label>
+                            <select id="booking-room" required>
+                                <option value="" disabled selected>Select a room...</option>
+                                <!-- Dynamically populated room options -->
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="booking-checkin"><i class="fa-solid fa-calendar-plus"></i> Check-in Date</label>
+                            <input type="date" id="booking-checkin" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="booking-checkout"><i class="fa-solid fa-calendar-minus"></i> Check-out Date</label>
+                            <input type="date" id="booking-checkout" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="booking-guests"><i class="fa-solid fa-users"></i> Number of Guests</label>
+                            <input type="number" id="booking-guests" min="1" max="10" value="1" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="confirm-booking-btn">
+                        <i class="fa-solid fa-circle-check"></i> Confirm Booking
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. Authentication (Login / Register) Section -->
+        <section id="auth-section" class="page-section">
+            <div class="auth-grid">
+                
+                <!-- Login Form -->
+                <div class="form-container auth-card">
+                    <div class="form-header">
+                        <h2><i class="fa-solid fa-right-to-bracket"></i> Sign In</h2>
+                        <p>Access your bookings and reserve rooms instantly.</p>
+                    </div>
+                    <form id="login-form" class="hotel-form">
+                        <div class="form-group">
+                            <label for="login-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                            <input type="email" id="login-email" placeholder="enter email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                            <input type="password" id="login-password" placeholder="enter password" required>
+                        </div>
+                        <button type="submit" class="submit-btn"><i class="fa-solid fa-arrow-right-to-bracket"></i> Login</button>
+                    </form>
+                </div>
+
+                <!-- Register Form -->
+                <div class="form-container auth-card">
+                    <div class="form-header">
+                        <h2><i class="fa-solid fa-user-plus"></i> Create Account</h2>
+                        <p>New to Grand Horizon? Register for a free account today.</p>
+                    </div>
+                    <form id="register-form" class="hotel-form">
+                        <div class="form-group">
+                            <label for="register-name"><i class="fa-solid fa-user"></i> Full Name</label>
+                            <input type="text" id="register-name" placeholder="John Doe" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-email"><i class="fa-solid fa-envelope"></i> Email Address</label>
+                            <input type="email" id="register-email" placeholder="john@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-password"><i class="fa-solid fa-lock"></i> Password</label>
+                            <input type="password" id="register-password" placeholder="Min 6 characters" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="register-phone"><i class="fa-solid fa-phone"></i> Phone Number</label>
+                            <input type="tel" id="register-phone" placeholder="9876543210">
+                        </div>
+                        <button type="submit" class="submit-btn secondary-btn"><i class="fa-solid fa-user-plus"></i> Register</button>
+                    </form>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. My Bookings Section -->
+        <section id="bookings-list-section" class="page-section">
+            <div class="bookings-wrapper">
+                <div class="section-header">
+                    <h2><i class="fa-solid fa-suitcase"></i> Your Reservations</h2>
+                    <p>Track, manage, and view details of your booking history.</p>
+                </div>
+
+                <!-- Prompt if user is not logged in -->
+                <div id="bookings-auth-prompt" class="warning-alert">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span>Please <a href="#" onclick="switchSection('auth-section')">Login</a> to view your booking history.</span>
+                </div>
+
+                <!-- List of Bookings -->
+                <div id="bookings-list" class="bookings-list">
+                    <!-- Dynamically populated booking entries -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 Grand Horizon Resort. All rights reserved. Built for College DBMS Project (Part 2).</p>
+    </footer>
+
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>
